@@ -201,6 +201,24 @@ func testBuildConfigurationParser(t *testing.T, context spec.G, it spec.S) {
 			Expect(targetManager.GenerateDefaultsCall.Receives.WorkingDir).To(Equal("subdir"))
 		})
 
+		context("when BP_GO_TARGETS is also set", func() {
+			it.Before(func() {
+				t.Setenv("BP_GO_TARGETS", "./cmd/server")
+				targetManager.CleanAndValidateCall.Returns.StringSlice = []string{"./cmd/server"}
+			})
+
+			it("validates the targets against the work directory", func() {
+				configuration, err := parser.Parse("1.2.3", workingDir)
+				Expect(err).NotTo(HaveOccurred())
+				Expect(configuration).To(Equal(gobuild.BuildConfiguration{
+					Targets: []string{"./cmd/server"},
+					WorkDir: "subdir",
+				}))
+
+				Expect(targetManager.CleanAndValidateCall.Receives.WorkingDir).To(Equal(filepath.Join(workingDir, "subdir")))
+			})
+		})
+
 		context("when the work directory does not exist", func() {
 			it.Before(func() {
 				t.Setenv("BP_GO_WORKDIR", "nonexistent/dir")
