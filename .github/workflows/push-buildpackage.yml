@@ -18,7 +18,7 @@ permissions:
 jobs:
   prepare:
     name: Read Buildpack List
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     outputs:
       buildpacks: ${{ steps.config.outputs.buildpacks }}
       multi: ${{ steps.config.outputs.multi }}
@@ -38,7 +38,7 @@ jobs:
 
   push:
     name: Push
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: prepare
     strategy:
       matrix:
@@ -66,7 +66,9 @@ jobs:
       run: |
         suffix="$(source "${GITHUB_WORKSPACE}/scripts/.util/implementation.sh"; util::implementation::asset-suffix "${GITHUB_WORKSPACE}" "${BUILDPACK}")"
 
-        FULL_VERSION="$(jq -r '.release.tag_name' "${GITHUB_EVENT_PATH}" | sed s/^v//)"
+        RELEASE_VERSION="$(jq -r '.release.tag_name' "${GITHUB_EVENT_PATH}" | sed s/^v//)"
+        # a component buildpack can carry a major offset from the release version
+        FULL_VERSION="$(source "${GITHUB_WORKSPACE}/scripts/.util/implementation.sh"; util::implementation::version "${GITHUB_WORKSPACE}" "${BUILDPACK}" "${RELEASE_VERSION}")"
         MINOR_VERSION="$(echo "${FULL_VERSION}" | awk -F '.' '{print $1 "." $2 }')"
         MAJOR_VERSION="$(echo "${FULL_VERSION}" | awk -F '.' '{print $1 }')"
         echo "tag_full=${FULL_VERSION}" >> "$GITHUB_OUTPUT"
@@ -74,7 +76,7 @@ jobs:
         echo "tag_major=${MAJOR_VERSION}" >> "$GITHUB_OUTPUT"
         echo "asset_suffix=${suffix}" >> "$GITHUB_OUTPUT"
         echo "download_tgz_file_url=$(jq -r --arg suffix "${suffix}" '.release.assets[] | select(.name | endswith($suffix + ".tgz")) | .url' "${GITHUB_EVENT_PATH}")" >> "$GITHUB_OUTPUT"
-        echo "download_cnb_file_url=$(jq -r --arg tag_full "$FULL_VERSION" --arg suffix "${suffix}" '.release.assets[] | select(.name | endswith($tag_full + $suffix + ".cnb")) | .url' "${GITHUB_EVENT_PATH}")" >> "$GITHUB_OUTPUT"
+        echo "download_cnb_file_url=$(jq -r --arg tag_full "$RELEASE_VERSION" --arg suffix "${suffix}" '.release.assets[] | select(.name | endswith($tag_full + $suffix + ".cnb")) | .url' "${GITHUB_EVENT_PATH}")" >> "$GITHUB_OUTPUT"
         echo "download_sha256_file_url=$(jq -r --arg suffix "${suffix}" '.release.assets[] | select(.name | endswith($suffix + "-index-digest.sha256")) | .url' "${GITHUB_EVENT_PATH}")" >> "$GITHUB_OUTPUT"
 
     - name: Download .cnb buildpack
@@ -154,7 +156,7 @@ jobs:
         password: ${{ env.GCR_PASSWORD }}
         registry: ${{ env.GCR_REGISTRY }}
 
-    - uses: buildpacks/github-actions/setup-tools@50b58314ff7858c48496a3fee25308c8a18eae79 # v6.2.3
+    - uses: buildpacks/github-actions/setup-tools@3d42c111a89b2059e8983a62f5c8203d02fe172e # v6.3.0
     - name: Push to DockerHub
       if: ${{  steps.parse_configs.outputs.push_to_dockerhub == 'true' }}
       id: push
@@ -221,7 +223,7 @@ jobs:
 
   failure:
     name: Alert on Failure
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     needs: [prepare, push]
     if: ${{ always() && (needs.prepare.result == 'failure' || needs.push.result == 'failure') }}
     permissions:
