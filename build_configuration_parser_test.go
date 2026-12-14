@@ -203,18 +203,19 @@ func testBuildConfigurationParser(t *testing.T, context spec.G, it spec.S) {
 
 		context("when BP_GO_TARGETS is also set", func() {
 			it.Before(func() {
-				t.Setenv("BP_GO_TARGETS", "./cmd/server")
-				targetManager.CleanAndValidateCall.Returns.StringSlice = []string{"./cmd/server"}
+				t.Setenv("BP_GO_TARGETS", "some/target1:./some/target2")
+				targetManager.CleanAndValidateCall.Returns.StringSlice = []string{"./some/target1", "./some/target2"}
 			})
 
 			it("validates the targets against the work directory", func() {
 				configuration, err := parser.Parse("1.2.3", workingDir)
 				Expect(err).NotTo(HaveOccurred())
 				Expect(configuration).To(Equal(gobuild.BuildConfiguration{
-					Targets: []string{"./cmd/server"},
+					Targets: []string{"./some/target1", "./some/target2"},
 					WorkDir: "subdir",
 				}))
 
+				Expect(targetManager.CleanAndValidateCall.Receives.Targets).To(Equal([]string{"some/target1", "./some/target2"}))
 				Expect(targetManager.CleanAndValidateCall.Receives.WorkingDir).To(Equal(filepath.Join(workingDir, "subdir")))
 			})
 		})
