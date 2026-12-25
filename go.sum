@@ -1018,8 +1018,8 @@ github.com/vbatts/go-mtree v0.8.0 h1:J6D/jIJ9y59Q1yclimoNVrIFhoGoDhi2+eg9aW9GzHo
 github.com/vbatts/go-mtree v0.8.0/go.mod h1:XyN0JoAI8OArp6hKHuH3i+XsVPyEUsye8z/OVwehlIk=
 github.com/vbatts/tar-split v0.12.5 h1:GHEdmyyJvmtbBB3nzFsgM35jIE599W62NQMfnuq1Lkg=
 github.com/vbatts/tar-split v0.12.5/go.mod h1:pxT/dCws14jp0sjUQDyriRwyyUneEUsD8TJx1tFtlow=
-github.com/vbauerster/cupwriter v0.0.5 h1:pxlPgxPLIebXh8lJPOZmn2TmjPE8+PqJIFkKkr7hI9I=
-github.com/vbauerster/cupwriter v0.0.5/go.mod h1:ptJDgOtLtGZp1gLzycD0TFnZztDhrQdsikG6EAA4xYQ=
+github.com/vbauerster/cupwriter v0.0.6 h1:0q4xXSdVhrFlpczqW/TJslKhLMyf1CnIC239W1D4etE=
+github.com/vbauerster/cupwriter v0.0.6/go.mod h1:HIwiGShg38/39J1f4V6SB3YNlM+fPxhU4hV5IyC+l1c=
 github.com/vbauerster/mpb/v8 v8.17.0 h1:HuMyNQgwncvhZh55UdK3FKUTGPY8RlZfnFRObXH1jKg=
 github.com/vbauerster/mpb/v8 v8.17.0/go.mod h1:21HznQmw9JtXl9FoUhbP2zGvCIsdIefCizPdjixBysQ=
 github.com/vifraa/gopom v1.0.0 h1:L9XlKbyvid8PAIK8nr0lihMApJQg/12OBvMA28BcWh0=
