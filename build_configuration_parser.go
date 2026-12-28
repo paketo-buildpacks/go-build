@@ -60,7 +60,14 @@ func (p BuildConfigurationParser) Parse(buildpackVersion, workingDir string) (Bu
 		}
 	}
 	if len(buildConfiguration.Targets) > 0 {
-		buildConfiguration.Targets, err = p.targetManager.CleanAndValidate(buildConfiguration.Targets, workingDir)
+		// The targets are compiled from the build working directory, so they
+		// must be validated relative to it rather than to the app root.
+		targetsDir := workingDir
+		if buildConfiguration.WorkDir != "" {
+			targetsDir = filepath.Join(workingDir, buildConfiguration.WorkDir)
+		}
+
+		buildConfiguration.Targets, err = p.targetManager.CleanAndValidate(buildConfiguration.Targets, targetsDir)
 		if err != nil {
 			return BuildConfiguration{}, err
 		}
